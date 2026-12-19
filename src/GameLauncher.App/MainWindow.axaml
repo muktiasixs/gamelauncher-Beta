@@ -1,0 +1,357 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:GameLauncher.App.ViewModels"
+        x:Class="GameLauncher.App.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        x:CompileBindings="True"
+        Icon="/Assets/launcher.png" Title="Eksora 1.1" SystemDecorations="None"
+        Width="1100" Height="700" MinWidth="900" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource WindowBg}"
+        FontFamily="Segoe UI"
+        FontSize="12"
+        Foreground="{DynamicResource TextPrimary}"
+        Loaded="Window_Loaded"
+        KeyDown="Window_KeyDown">
+  <Grid x:Name="ShellGrid" RowDefinitions="46,*,24" >
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*" MinWidth="470"/><ColumnDefinition Width="6"/><ColumnDefinition Width="320" MinWidth="260" MaxWidth="580"/></Grid.ColumnDefinitions>
+    <Grid Grid.ColumnSpan="3" Background="#212121" ColumnDefinitions="46,*,Auto,Auto,Auto,Auto,Auto">
+      <Border Background="Transparent" PointerPressed="DragTitle" Grid.ColumnSpan="4"/>
+      <Image Source="/Assets/launcher.png" Width="28" Height="28" IsHitTestVisible="False" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+      <Grid Grid.Column="1" Margin="0,0,2,0" Height="34" VerticalAlignment="Center">
+        <TextBox x:Name="Search" Height="34" MinHeight="0" Watermark="Search games" Background="#141414" BorderBrush="#393939" BorderThickness="1" FontSize="13" Padding="35,5,58,5" CornerRadius="0" VerticalContentAlignment="Center" TextChanged="SearchChanged"/>
+        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE721;" Margin="12,0" Foreground="#BBB" VerticalAlignment="Center" IsHitTestVisible="False"/>
+        <TextBlock Text="Ctrl + F" Margin="12,0" Classes="muted" HorizontalAlignment="Right" VerticalAlignment="Center" IsHitTestVisible="False"/>
+      </Grid>
+      <Button Background="Transparent" BorderThickness="0" Grid.Column="2" x:Name="RefreshLibrary" Click="RefreshClick" ToolTip.Tip="Refresh library (F5)" AutomationProperties.Name="Refresh library" Height="34" Width="34" Padding="0" FontFamily="Segoe MDL2 Assets" Content="&#xE72C;"/>
+      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="0" Margin="16,0,14,0">
+      <Button Background="Transparent" BorderThickness="0" Padding="8,0" x:Name="FolderPicker" Height="34" MinHeight="0" VerticalAlignment="Center" Content="Set Folder" Click="ChooseFolder_Click" ToolTip.Tip="{Binding LibraryPath}"/>
+      <Button Background="Transparent" BorderThickness="0" Padding="8,0" Height="34" Content="Background">
+        <Button.Flyout><Flyout><StackPanel Width="240" Spacing="10">
+          <Button Content="Choose image…" Click="PickPaper"/>
+          <TextBlock Text="Dim game list background"/>
+          <Slider x:Name="Dimmer" Minimum="0" Maximum="100" Value="40"/>
+          <Button Content="Remove background" Click="ClearPaper"/>
+        </StackPanel></Flyout></Button.Flyout>
+      </Button>
+      </StackPanel>
+      <Button Grid.Column="4" Classes="caption Minimize" FontFamily="Segoe MDL2 Assets" FontSize="10" Content="&#xE921;" Click="Minimize" Width="46" Height="46" ToolTip.Tip="Minimize" />
+      <Button Grid.Column="5" Classes="caption Zoom" FontFamily="Segoe MDL2 Assets" FontSize="10" Content="&#xE922;" Click="Zoom" Width="46" Height="46" ToolTip.Tip="Maximize or restore" x:Name="MaxButton"/>
+      <Button Grid.Column="6" Classes="caption Quit" FontFamily="Segoe MDL2 Assets" FontSize="10" Content="&#xE8BB;" Click="Quit" Width="46" Height="46" ToolTip.Tip="Close" />
+    </Grid>
+    <Grid Grid.Row="1" RowDefinitions="36,*">
+      <Grid Background="{DynamicResource SurfaceBg}" ColumnDefinitions="Auto,*,Auto">
+        <ListBox Classes="flat" ItemsSource="{Binding Sidebar}" SelectedItem="{Binding SelectedSidebar}">
+          <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+          <ListBox.ItemTemplate><DataTemplate x:DataType="vm:SidebarItem"><TextBlock Text="{Binding Label}" Margin="12,9"/></DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+        <Grid Grid.Column="1" IsVisible="{Binding !IsArchives}"><StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="5" IsVisible="{Binding !IsWishlist}">
+          <Button x:Name="FilterButton" Content="Filter ▾" Padding="9,0" Height="32" MinHeight="0" Background="Transparent" BorderThickness="0" FontSize="12">
+            <Button.Flyout><MenuFlyout>
+              <MenuItem Header="All games" Tag="0" Click="FilterClick"/>
+              <MenuItem Header="Never played" Tag="1" Click="FilterClick"/>
+              <MenuItem Header="No screenshot" Tag="2" Click="FilterClick"/>
+              <MenuItem Header="1 GB or more" Tag="3" Click="FilterClick"/>
+            </MenuFlyout></Button.Flyout>
+          </Button>
+          <Button x:Name="SortButton" Content="Sort ▾" Padding="9,0" Height="32" MinHeight="0" Background="Transparent" BorderThickness="0" FontSize="12">
+            <Button.Flyout><MenuFlyout>
+              <MenuItem Header="Title A–Z" Tag="Title" Click="SortClick"/>
+              <MenuItem Header="Last played" Tag="LastPlayed" Click="SortClick"/>
+              <MenuItem Header="Largest" Tag="Size" Click="SortClick"/>
+              <MenuItem Header="Recently added" Tag="Added" Click="SortClick"/>
+            </MenuFlyout></Button.Flyout>
+          </Button>
+        </StackPanel></Grid>
+        <TextBlock Grid.Column="2" x:Name="Total" Classes="muted" Margin="14,0" VerticalAlignment="Center"/>
+      </Grid>
+      <Grid Grid.Row="1" IsVisible="{Binding IsArchives}" Margin="12" RowDefinitions="Auto,*">
+        <Button Content="Browse…" x:Name="BrowseArchive" Click="PickArchive" Margin="0,0,0,8"/>
+        <ListBox Grid.Row="1" x:Name="ArchiveList" SelectionChanged="ArchiveChanged"/>
+        <TextBlock Grid.Row="1" x:Name="ArchiveEmpty" VerticalAlignment="Center" HorizontalAlignment="Center" Text="No ZIP, RAR or 7Z archives in view."/>
+      </Grid>
+      <Grid Grid.Row="1" IsVisible="{Binding !IsArchives}"><Grid IsVisible="{Binding !IsWishlist}">
+      <Image x:Name="Paper" Stretch="UniformToFill"/>
+      <Border x:Name="Shade" Background="Black" Opacity="0"/>
+    <ListBox x:Name="GameList"
+
+             Classes="flat rows"
+             ItemsSource="{Binding Games}"
+             SelectedItem="{Binding SelectedRow}"
+             Background="Transparent"
+             DoubleTapped="GameList_DoubleTapped">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:GameRowViewModel">
+          <Grid ColumnDefinitions="46,2*,1.2*,76,138">
+            <Grid Grid.Column="0" Width="24" Height="24" Margin="10,0,0,0"
+                  HorizontalAlignment="Left" VerticalAlignment="Center">
+              <Image Source="{Binding Icon}" IsVisible="{Binding !IsMissingIcon}" />
+              <Border Background="{Binding PlaceholderBrush}" IsVisible="{Binding IsMissingIcon}">
+                <TextBlock Text="{Binding Initials}"
+                           Foreground="White"
+                           FontSize="10"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+              </Border>
+            </Grid>
+            <Border Grid.Column="0" IsVisible="{Binding Entry.Favorite}" IsHitTestVisible="False"
+                    Width="15" Height="15" HorizontalAlignment="Left" VerticalAlignment="Top"
+                    Margin="3,2,0,0" Background="#E8191919" CornerRadius="3">
+              <PathIcon Data="M12,1 L15.3,8.1 23,9.1 17.4,14.5 18.8,22.2 12,18.5 5.2,22.2 6.6,14.5 1,9.1 8.7,8.1 Z"
+                        Foreground="#FFD054" Width="12" Height="12" AutomationProperties.Name="Favorite"/>
+            </Border>
+            <TextBlock Foreground="{DynamicResource RowInk}" Grid.Column="1" Text="{Binding Title}"
+                       VerticalAlignment="Center"
+                       Margin="0,0,8,0"
+                       TextTrimming="CharacterEllipsis" />
+            <TextBlock Foreground="{DynamicResource RowInk}" Grid.Column="2" Text="{Binding FolderName}"
+                       Classes="muted"
+                       VerticalAlignment="Center"
+                       Margin="0,0,8,0"
+                       TextTrimming="CharacterEllipsis" />
+            <TextBlock Foreground="{DynamicResource RowInk}" Grid.Column="3" Text="{Binding SizeText}" ToolTip.Tip="{Binding Entry.SizeBytes, StringFormat='Size: {0:N0} bytes'}"
+                       Classes="muted"
+                       VerticalAlignment="Center"
+                       Margin="0,0,8,0" />
+            <Grid Grid.Column="4" ColumnDefinitions="*,Auto" Margin="0,0,22,0">
+              <TextBlock Foreground="{DynamicResource RowInk}" Text="{Binding LastPlayedText}"
+                         Classes="muted"
+                         VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis"
+                         Margin="0,0,6,0" />
+              <Button Grid.Column="1"
+                      Foreground="{DynamicResource RowInk}" AutomationProperties.Name="Play" ToolTip.Tip="Play"
+                      Width="34" Height="32"
+                      Padding="0"
+                      Background="Transparent"
+                      BorderThickness="0"
+                      VerticalAlignment="Center"
+                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).LaunchRowCommand}"
+                      CommandParameter="{Binding}">
+                <PathIcon Width="12" Height="14" Data="M0,0 L10,6 L0,12 Z" Foreground="{DynamicResource RowInk}" VerticalAlignment="Center"/>
+              </Button>
+            </Grid>
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+
+    </Grid></Grid>
+      <Grid Grid.Row="1" IsVisible="{Binding IsWishlist}" RowDefinitions="Auto,Auto,*,Auto" Margin="10">
+        <Grid Grid.Row="1" Margin="0,0,0,6" ColumnDefinitions="Auto,Auto,*,Auto">
+          <ComboBox x:Name="WishSort" CornerRadius="0" SelectedIndex="0" SelectionChanged="ModeChanged">
+            <ComboBoxItem Content="Import order"/><ComboBoxItem Content="Title A–Z"/><ComboBoxItem Content="Grouped"/>
+          </ComboBox>
+          <CheckBox Grid.Column="1" Margin="12,0" x:Name="AutoPreview" IsChecked="True" Content="Auto preview" FontSize="12" Click="AutoChanged"/>
+          <Button Grid.Column="3" x:Name="UndoButton" Content="Undo" Click="UndoDelete" IsEnabled="False"/>
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,0,0,12">
+          <TextBox x:Name="LinkInput" CornerRadius="0" Watermark="Paste links or OneTab entries" AcceptsReturn="True" MaxHeight="96"/>
+          <Button Grid.Column="1" Classes="primary" Margin="8,0,0,0" x:Name="SaveLink" Content="+ Add" Click="AddLinks" ToolTip.Tip="Add multiple URLs or OneTab lines (URL | title)"/>
+          <ComboBox Grid.Column="2" Margin="8,0" CornerRadius="0" x:Name="Mode" SelectedIndex="0" SelectionChanged="ModeChanged">
+            <ComboBoxItem Content="All links"/><ComboBoxItem Content="Related"/><ComboBoxItem Content="Library matches"/>
+          </ComboBox>
+          <Button Grid.Column="3" Content="Random" Click="PickRandom" ToolTip.Tip="Pick a random group from these results"/>
+        </Grid>
+        <ListBox Grid.Row="2" x:Name="Links" ScrollViewer.VerticalScrollBarVisibility="Visible" SelectionChanged="WishChanged" Classes="flat" DoubleTapped="OpenLink">
+          <ListBox.ItemTemplate><DataTemplate x:DataType="vm:WishRow">
+            <Grid ColumnDefinitions="36,*,Auto,32" Margin="10,2,22,2" Height="36" ToolTip.Tip="{Binding Url}" Background="{Binding Highlight}">
+              <Image Width="24" Height="24" HorizontalAlignment="Left" Source="{Binding SiteIcon}" IsVisible="{Binding HasIcon}"/>
+              <Border IsVisible="{Binding !HasIcon}" Width="24" Height="24" Background="{Binding BadgeColor}" HorizontalAlignment="Left">
+                <TextBlock Text="{Binding Badge}" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Title}" IsVisible="{Binding !Possible}" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding Title}" IsVisible="{Binding Possible}" Foreground="#FFCE69" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" Margin="8,0,6,0" VerticalAlignment="Center">
+                <TextBlock Text="Possible match" Foreground="#FFCE69" IsVisible="{Binding Possible}" FontSize="11"/>
+                <TextBlock Text="{Binding GroupLabel}" Foreground="#83C6FA" IsVisible="{Binding Related}" FontSize="11" HorizontalAlignment="Right"/>
+              </StackPanel>
+              <Button Grid.Column="3" Content="×" FontSize="18" Background="Transparent" BorderThickness="0" Padding="0" Width="30" Height="30" Click="DeleteRow" DoubleTapped="StopOpen" AutomationProperties.Name="Remove this link"/>
+            </Grid>
+          </DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+        <Border x:Name="PairPanel" Grid.Row="3" Background="#172A39" BorderBrush="#4688B9" BorderThickness="0,1,0,0" IsVisible="False">
+          <StackPanel Margin="8,5,22,5">
+            <ScrollViewer MaxHeight="114" HorizontalScrollBarVisibility="Disabled">
+              <StackPanel x:Name="PairRows"/>
+            </ScrollViewer>
+          </StackPanel>
+        </Border>
+        <TextBlock Grid.Row="2" x:Name="NoLinks" VerticalAlignment="Center" HorizontalAlignment="Center" Classes="muted" Text="No matching links"/>
+      </Grid>
+    </Grid>
+    <Border Grid.Row="1" Grid.Column="1" Background="{DynamicResource SurfaceBg}"/>
+    <GridSplitter Grid.Row="1" Grid.Column="1" Opacity="0" Cursor="SizeWestEast" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" Background="Transparent"/>
+    <Grid Grid.Row="1" Grid.Column="2" IsVisible="{Binding IsWishlist}" Background="{DynamicResource SurfaceBg}" RowDefinitions="Auto,*,Auto">
+      <StackPanel Margin="14,8,14,4" Spacing="5">
+        <Border Background="#141414" Height="116">
+          <Grid>
+            <StackPanel VerticalAlignment="Center" Spacing="5">
+              <Image x:Name="SiteFallback" Width="56" Height="56" IsVisible="False"/>
+              <TextBlock x:Name="CoverHint" TextWrapping="Wrap" Margin="6,0" TextAlignment="Center" Classes="muted" HorizontalAlignment="Center"/>
+            </StackPanel>
+            <Image x:Name="WishImage" Stretch="Uniform"/>
+          </Grid>
+        </Border>
+        <Button x:Name="FetchCover" Content="Reload" HorizontalAlignment="Stretch" Padding="3,0" Click="FetchImage" ToolTip.Tip="Retry public preview"/>
+        <TextBlock x:Name="WishTitle" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+        <TextBlock x:Name="MatchHint" Foreground="#FFCE69" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+        <Button x:Name="GoGame" Content="Go to game" Click="GoToGame" HorizontalAlignment="Stretch"/>
+        <TextBlock Classes="heading" Margin="0,4,0,0" Text="Site folders"/>
+      </StackPanel>
+      <ListBox Grid.Row="1" x:Name="SiteList" Classes="flat" SelectionChanged="SiteChanged">
+        <ListBox.ItemTemplate><DataTemplate x:DataType="vm:SiteFolder">
+          <Grid ColumnDefinitions="24,*,Auto" Margin="14,8">
+            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8B7;" Foreground="#79BCF5" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="1" Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Grid.Column="2" Margin="6,0,0,0" Text="{Binding Count}" Classes="muted"/>
+          </Grid>
+        </DataTemplate></ListBox.ItemTemplate>
+      </ListBox>
+      <StackPanel Grid.Row="2" Margin="14,8,14,14" Spacing="7">
+        <TextBlock x:Name="LinkInfo" TextWrapping="Wrap" MaxLines="2"/>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+          <Button Classes="primary" HorizontalAlignment="Stretch" Click="OpenLink" Content="Open"/>
+          <Button Grid.Column="1" HorizontalAlignment="Stretch" x:Name="EditAction" Click="EditLink" Content="Edit"/>
+        </Grid>
+      </StackPanel>
+    </Grid>
+    <ScrollViewer Grid.Row="1" Grid.Column="2" IsVisible="{Binding IsArchives}">
+      <StackPanel Margin="14" Spacing="10">
+        <TextBlock Text="Archive details" FontSize="15" FontWeight="SemiBold"/>
+        <TextBlock x:Name="ArchiveDestination" TextWrapping="Wrap"/>
+        <StackPanel x:Name="ArchiveControls" Spacing="7">
+          <TextBox x:Name="ArchiveSource" Watermark="Source site or label" TextChanged="SourceChanged"/>
+          <TextBox x:Name="ArchivePassword" PasswordChar="●" Watermark="Password (optional)"/>
+          <TextBlock Classes="muted" TextWrapping="Wrap" x:Name="StoredHint"/>
+          <CheckBox x:Name="RememberArchive" Content="Remember for this source"/>
+          <Button x:Name="ForgetArchive" Click="ForgetPassword" IsEnabled="False" Content="Forget saved password"/>
+        </StackPanel>
+        <Button x:Name="UnpackButton" HorizontalAlignment="Stretch" Classes="primary" IsEnabled="False" Content="Unpack" Click="Unpack"/>
+        <TextBlock x:Name="ArchiveStatus" TextWrapping="Wrap"/>
+      </StackPanel>
+    </ScrollViewer>
+    <Grid Grid.Row="1" Grid.Column="2" IsVisible="{Binding !IsArchives}"><Border IsVisible="{Binding !IsWishlist}"
+            Background="{DynamicResource SurfaceBg}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="0">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="12" Spacing="10">
+          <Border Height="155"
+                  Background="{DynamicResource SurfaceAlt}"
+                  BorderBrush="{DynamicResource BorderBrush}"
+                  BorderThickness="1">
+            <Grid>
+              <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+                <Image Source="{Binding SelectedIcon}"
+                       Width="48" Height="48"
+                       IsVisible="{Binding HasSelectedIcon}" />
+                <Border Width="48" Height="48"
+                        Background="{Binding SelectedPlaceholderBrush}"
+                        IsVisible="{Binding !HasSelectedIcon}">
+                  <TextBlock Text="{Binding SelectedInitials}"
+                             Foreground="White"
+                             FontSize="18"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Text="No screenshot yet" Classes="muted" HorizontalAlignment="Center" />
+              </StackPanel>
+              <Image Source="{Binding SelectedScreenshot}"
+                     Stretch="UniformToFill"
+                     IsVisible="{Binding HasSelectedScreenshot}" />
+            </Grid>
+          </Border>
+
+          <Grid ColumnDefinitions="64,*">
+            <Grid Grid.Column="0" Width="64" Height="64" HorizontalAlignment="Left">
+              <Image Source="{Binding SelectedIcon}" IsVisible="{Binding HasSelectedIcon}" />
+              <Border Background="{Binding SelectedPlaceholderBrush}" IsVisible="{Binding !HasSelectedIcon}">
+                <TextBlock Text="{Binding SelectedInitials}"
+                           Foreground="White"
+                           FontSize="22"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+              </Border>
+            </Grid>
+            <StackPanel Grid.Column="1" Margin="10,0,0,0" Spacing="3" VerticalAlignment="Center">
+              <TextBlock Text="{Binding SelectedRow.Title}" Classes="heading" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding SelectedFolderName}" Classes="muted" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding SelectedSizeText}" Classes="muted" />
+            </StackPanel>
+          </Grid>
+
+          <TextBlock Classes="muted"
+                     TextWrapping="Wrap"
+                     Text="{Binding SelectedFolderPath}" />
+          <TextBlock Classes="muted"
+                     Text="{Binding SelectedLastPlayedText, StringFormat='Last played: {0}'}" />
+
+          <Button Classes="primary"
+                  FontSize="14" FontWeight="SemiBold"
+                  Height="40"
+                  HorizontalAlignment="Stretch"
+                  Command="{Binding LaunchSelectedCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="10"><PathIcon VerticalAlignment="Center" Data="M0,0 L11,7 L0,14 Z" Width="11" Height="14" Foreground="White"/><TextBlock Text="Play" VerticalAlignment="Center" Foreground="White"/></StackPanel>
+          </Button>
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+            <Button Grid.Column="0" Classes="toolbar"
+                    Classes.starred="{Binding IsFavorite}"
+                    ToolTip.Tip="{Binding FavoriteAction}" AutomationProperties.Name="{Binding FavoriteAction}"
+                    HorizontalAlignment="Stretch" Padding="4,0" Command="{Binding ToggleFavoriteCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock FontFamily="Segoe UI Symbol" FontSize="15" Text="☆" IsVisible="{Binding !IsFavorite}" VerticalAlignment="Center"/>
+                <TextBlock FontFamily="Segoe UI Symbol" FontSize="15" Text="★" IsVisible="{Binding IsFavorite}" Foreground="#FFD054" VerticalAlignment="Center"/>
+                <TextBlock Text="Favorite" IsVisible="{Binding !IsFavorite}" VerticalAlignment="Center"/>
+                <TextBlock Text="Favorited" Foreground="#FFD054" IsVisible="{Binding IsFavorite}" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button Grid.Column="1" Classes="toolbar"
+                    Content="Change EXE"
+                    HorizontalAlignment="Stretch"
+                    Click="ChangeExe_Click" />
+          </Grid>
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+            <Button x:Name="Recall" Classes="toolbar" HorizontalAlignment="Stretch" Padding="4,0"
+                    Content="Capture popup" ToolTip.Tip="Show the screenshot popup in the running game"/>
+            <Button Grid.Column="1" Classes="toolbar" HorizontalAlignment="Stretch" Padding="4,0"
+                    Content="Choose image…" Click="ChooseScreenshot_Click"/>
+          </Grid>
+          <TextBlock Text="{Binding ShortcutHint}"
+                     Classes="muted"
+                     HorizontalAlignment="Center" />
+          <Button Classes="toolbar"
+                  Content="Open folder"
+                  HorizontalAlignment="Stretch"
+                  Command="{Binding OpenFolderCommand}" />
+        </StackPanel>
+      </ScrollViewer>
+    </Border></Grid>
+
+    <Border Grid.Row="2" Grid.ColumnSpan="3"
+            Background="{DynamicResource SurfaceBg}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="Auto,*" Margin="12,0">
+        <TextBlock x:Name="Footer" MaxWidth="400" TextTrimming="CharacterEllipsis" Classes="muted" VerticalAlignment="Center"/>
+        <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="#555" Padding="14,0,0,0" Margin="14,4,0,4" IsVisible="{Binding !IsWishlist}">
+          <TextBlock Text="{Binding LibraryPath}" ToolTip.Tip="{Binding LibraryPath}" TextTrimming="CharacterEllipsis" Classes="muted" VerticalAlignment="Center"/>
+        </Border>
+      </Grid>
+    </Border>
+    <Grid Grid.RowSpan="3" Grid.ColumnSpan="3" x:Name="ResizeFrame">
+      <Border Background="Transparent" Tag="North" PointerPressed="ResizeEdge" Cursor="SizeNorthSouth" HorizontalAlignment="Stretch" VerticalAlignment="Top" Height="5" />
+      <Border Background="Transparent" Tag="South" PointerPressed="ResizeEdge" Cursor="SizeNorthSouth" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Height="5" />
+      <Border Background="Transparent" Tag="West" PointerPressed="ResizeEdge" Cursor="SizeWestEast" HorizontalAlignment="Left" VerticalAlignment="Stretch" Width="5" />
+      <Border Background="Transparent" Tag="East" PointerPressed="ResizeEdge" Cursor="SizeWestEast" HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="5" />
+      <Border Background="Transparent" Tag="NorthWest" PointerPressed="ResizeEdge" Cursor="TopLeftCorner" HorizontalAlignment="Left" VerticalAlignment="Top" Width="5" Height="5" />
+      <Border Background="Transparent" Tag="NorthEast" PointerPressed="ResizeEdge" Cursor="TopRightCorner" HorizontalAlignment="Right" VerticalAlignment="Top" Width="5" Height="5" />
+      <Border Background="Transparent" Tag="SouthWest" PointerPressed="ResizeEdge" Cursor="BottomLeftCorner" HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="5" Height="5" />
+      <Border Background="Transparent" Tag="SouthEast" PointerPressed="ResizeEdge" Cursor="BottomRightCorner" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="5" Height="5" />
+    </Grid>
+  </Grid>
+</Window>

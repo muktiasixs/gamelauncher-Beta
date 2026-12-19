@@ -1,0 +1,22 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="GameLauncher.App.ScreenshotToastWindow"
+        Width="360" Height="64"
+        SystemDecorations="None"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        CanResize="False"
+        WindowStartupLocation="Manual"
+        Background="Transparent"
+        FontFamily="Segoe UI"
+        FontSize="12">
+  <Border Background="{DynamicResource SurfaceBg}"
+          BorderBrush="{DynamicResource BorderBrush}"
+          BorderThickness="1"
+          Padding="12,8">
+    <TextBlock x:Name="MessageText"
+               TextWrapping="Wrap"
+               VerticalAlignment="Center" />
+  </Border>
+</Window>

@@ -1,0 +1,97 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="GameLauncher.App.App"
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="WindowBg" Color="#F3F3F3" />
+          <SolidColorBrush x:Key="SurfaceBg" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="SurfaceAlt" Color="#EAEAEA" />
+          <SolidColorBrush x:Key="BorderBrush" Color="#D6D6D6" />
+          <SolidColorBrush x:Key="TextPrimary" Color="#1B1B1B" />
+          <SolidColorBrush x:Key="TextMuted" Color="#6B6B6B" />
+          <SolidColorBrush x:Key="SelectedRowBg" Color="#CCE4F7" />
+          <SolidColorBrush x:Key="HoverRowBg" Color="#E5F1FA" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="WindowBg" Color="#161616" />
+          <SolidColorBrush x:Key="SurfaceBg" Color="#1D1D1D" />
+          <SolidColorBrush x:Key="SurfaceAlt" Color="#242424" />
+          <SolidColorBrush x:Key="BorderBrush" Color="#363636" />
+          <SolidColorBrush x:Key="TextPrimary" Color="#F0F0F0" />
+          <SolidColorBrush x:Key="TextMuted" Color="#A4A4A4" />
+          <SolidColorBrush x:Key="SelectedRowBg" Color="#0E3A5A" />
+          <SolidColorBrush x:Key="HoverRowBg" Color="#26333D" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <SolidColorBrush x:Key="AccentBrush" Color="#0868B5" />
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme />
+    <Style Selector="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="TextBlock.heading">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="Background" Value="#2B2B2B" />
+      <Setter Property="BorderBrush" Value="#393939" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.toolbar">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBg}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="ListBox.flat">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.flat ListBoxItem">
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.flat ListBoxItem:pointerover">
+      <Setter Property="Background" Value="{DynamicResource HoverRowBg}" />
+    </Style>
+    <Style Selector="ListBox.flat ListBoxItem:selected">
+      <Setter Property="Background" Value="{DynamicResource SelectedRowBg}" />
+    </Style>
+    <Style Selector="ListBox.rows ListBoxItem">
+      <Setter Property="Height" Value="40" />
+    </Style>
+    <Style Selector="Button.caption"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="0"/></Style>
+    <Style Selector="Button.Quit:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#C42B1C"/></Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#146EB0"/></Style>
+    <Style Selector="Button.toolbar.starred">
+      <Setter Property="Background" Value="#3A301B"/>
+      <Setter Property="BorderBrush" Value="#B99237"/>
+    </Style>
+    <Style Selector="Button.toolbar.starred:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#50401F"/>
+    </Style>
+  </Application.Styles>
+</Application>
